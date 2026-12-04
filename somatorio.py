@@ -2,7 +2,6 @@ from openpyxl import load_workbook
 
 def registrar_venda(aba, coluna, nova_venda):
 
-
  #------------1º Etapa: Verificação de validade do valor: se string ou número -------------#
     try:
         if isinstance(nova_venda, str):
@@ -19,19 +18,19 @@ def registrar_venda(aba, coluna, nova_venda):
         print("Erro: insira um valor positivo e maior que 0")
         return False
 
-
+#----------3º Etapa: Análise da existência ou não de vendas na coluna --------------------#
     tem_vendas = False
     tem_somatorio = False
     for celula in aba[coluna]:
 
-        if celula.row >= 2:
+        if celula.row >= 2: #2 = linha que começa a haver dados de venda em uma planilha
             if celula.value is not None and celula.data_type == "n":
                 tem_vendas = True
 
             if celula.value is not None and celula.data_type == "f":
                 tem_somatorio = True
 
- #----------3º Etapa: Alteração da célula com a fórmula --------------------#
+ #----------4º Etapa: Alteração da célula com a fórmula --------------------#
 
     if tem_vendas == False and tem_somatorio == False:
         primeira_venda = 2
@@ -76,44 +75,32 @@ def registrar_venda(aba, coluna, nova_venda):
     return False
 
 
+# -------------5ª Etapa: Qual planilha e qual aba está sendo usada ------------
 planilha = load_workbook("Fevereiro25_teste.xlsx")
 aba = planilha["Out 26"]
 
+#------------- 6ª Etapa: Criação de dicionário com vendedores --------------#
 colunas = {}
 
 for celula in aba[1]:
     if celula.value is not None:
         colunas[celula.value.lower().strip()] = celula.column_letter
 
-
-vendedor = 'edna'
+#---------- Recebimento dos vendedores que há de salvar venda ------------
+vendedor = input("Nome do vendedor: ")
 vendedor_padronizado = vendedor.lower().strip()
 
+#---------- Verificação da existência do vendedor e também o registro da venda
 if vendedor_padronizado in colunas:
     coluna_vendedor = colunas[vendedor_padronizado]
-    registrar_venda(aba, coluna_vendedor, 500)
+    nova_venda = input("Digite o valor da venda:")
+
+    resultado = registrar_venda(aba, coluna_vendedor, nova_venda)
+    if resultado:
+        print("Venda adicionada")
+    else:
+        print("Não foi possível realizar o registro")
     print("Vendedor Encontrado!")
     print(f"Coluna {coluna_vendedor}")
 else:
     print("Erro! Vendedor não encontrado")
-
-
-'''
-resultado = registrar_venda(aba, "A", 1299.90)
-
-if resultado:
-    planilha.save("Fevereiro25_teste.xlsx")
-    print("Registro Realizado com sucesso")
-else:
-    print("Não foi Possível realizar o registro")
-
-
-valores_teste = ["500", "1299,90", "-200", "abc", 0]
-
-for valor in valores_teste:
-
-    resultado = registrar_venda(aba, "A", valor)
-
-    print(f"Valor: {valor} | Resultado: {resultado}")
-    print("-------------------")
-    '''
